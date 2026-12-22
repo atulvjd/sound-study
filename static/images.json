@@ -1,0 +1,8 @@
+[
+ {"id":"bell","filename":"bell.svg","title":"A vibrating bell","keywords":["bell","gong"],"description":"A strike makes the metal rim oscillate and pushes the surrounding air."},
+ {"id":"voice","filename":"voice.svg","title":"Inside the voice box","keywords":["vocal","cords","larynx","voice","humans produce","speak"],"description":"Air from the lungs passes between the vibrating vocal folds."},
+ {"id":"air","filename":"air.svg","title":"Pressure in a sound wave","keywords":["compression","rarefaction","longitudinal","propagation","propagate","travel through air"],"description":"Dense and sparse regions move through air as particles oscillate."},
+ {"id":"pitch","filename":"pitch.svg","title":"Frequency and pitch","keywords":["pitch","frequency","hertz"],"description":"More cycles in the same time produce a higher pitch."},
+ {"id":"volume","filename":"volume.svg","title":"Amplitude and loudness","keywords":["amplitude","loudness","louder"],"description":"Larger oscillations at the same frequency produce a louder sound."},
+ {"id":"echo","filename":"echo.svg","title":"Reflection of sound","keywords":["echo","reflection","reflect","sonar"],"description":"Sound travels to a hard surface and returns to the listener."}
+]
