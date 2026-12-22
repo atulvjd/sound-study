@@ -31,6 +31,7 @@ file.onchange = async () => {
   try {
     const data = await post('/upload', body)
     topicId = data.topicId
+    $('#hint').textContent = 'Ask a question about this chapter. You can check the pages below each answer.'
     $('#fileName').textContent = pdf.name
     statusLine.textContent = data.chunks + ' passages ready'
     $('#chat').replaceChildren()
@@ -72,7 +73,7 @@ $('form').onsubmit = async event => {
     }
     if (sources.length) {
       const details = add(turn,'details','')
-      add(details,'summary','Retrieved pages · ' + [...new Set(sources.map(s => s.page))].join(', '))
+      add(details,'summary','Pages ' + [...new Set(sources.map(s => s.page))].join(', '))
       sources.forEach(s => add(details,'p','Page ' + s.page + ' — ' + s.text))
     }
   } catch (error) {
