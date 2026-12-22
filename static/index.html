@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Margin · Chapter tutor</title>
+<link rel="stylesheet" href="style.css">
+<header><strong><span>///</span> Margin</strong><small>Chapter tutor</small></header>
+<main>
+<aside>
+<h2>Your chapter</h2>
+<label id="picker"><input type="file" accept="application/pdf"><b>＋ Choose PDF</b><small>Selectable text · up to 15 MB</small></label>
+<p id="fileName"></p>
+<p id="status" role="status"></p>
+<a href="https://drive.google.com/drive/folders/1_HZemF24i2zEvP8t5M7gU0rgx8-QDtio" target="_blank" rel="noopener">Get the Sound sample ↗</a>
+</aside>
+<section>
+<div id="intro">
+<svg viewBox="0 0 180 60" width="145" aria-hidden="true"><path d="M0 30H24Q30 30 34 14T42 30T50 30T58 30T66 30T74 30T82 30T90 30T98 30T106 30T114 30T122 30T130 30T138 30T146 30H180" stroke="#cb542a" stroke-width="3" fill="none"/></svg>
+<h1>What are you<br>curious about?</h1>
+<p>Choose a chapter, then ask a question. Open the page references below an answer to see where it came from.</p>
+<div id="examples" hidden><small>Try a question about sound</small>
+<button>How does a bell produce sound?</button>
+<button>What is a rarefaction?</button></div>
+</div>
+<div id="chat" aria-live="polite"></div>
+<form><textarea rows="2" maxlength="600" aria-label="Question" placeholder="Ask about your chapter…" required disabled></textarea><button aria-label="Send question" disabled>↑</button></form>
+</section>
+</main>
+<script src="app.js"></script>
+</html>

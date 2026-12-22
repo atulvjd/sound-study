@@ -1,0 +1,37 @@
+*{box-sizing:border-box}
+body{margin:0;background:#fbfaf6;color:#203e39;font:16px/1.55 system-ui}
+header,main{max-width:1120px;margin:auto;padding:0 5%;display:flex}
+header{height:88px;align-items:center;justify-content:space-between;border-bottom:1px solid #dadbd1}
+strong{font: bold 30px Georgia}
+span{color:#cc5026;letter-spacing:-2px;margin-right:6px}
+small,#status{font:14px/1.5 system-ui;color:#536860}
+aside{width:245px;flex:none;padding:44px 28px 0 0;overflow-wrap:anywhere}
+h2{font-size:16px;margin:0 0 14px}
+label{display:block;border:1px dashed #859b90;border-radius:12px;padding:20px 10px;text-align:center;cursor:pointer;background:#f2f4ed}
+label:focus-within,button:focus-visible{outline:2px solid #cc5026}
+input{position:absolute;opacity:0;width:1px;height:1px}
+small{display:block}
+label small{font-size:12px;margin-top:6px}
+a{color:#23685a;font-size:14px}
+section{flex:1;min-width:0;border-left:1px solid #dadbd1;padding:0 0 0 6%;display:flex;flex-direction:column;min-height:calc(100dvh - 88px)}
+#intro{margin:auto 0;padding:50px 0;max-width:490px}
+h1{font:normal clamp(42px,5vw,70px)/1.04 Georgia;letter-spacing:-2px;margin:16px 0}
+#intro p{color:#536860}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:white;border:1px solid #dadbd1;border-radius:24px;padding:8px 14px;margin:8px 6px 0 0;font-size:14px}
+button:hover,label:hover{background:#e7ede3}
+form{position:sticky;bottom:0;padding:14px;background:white;border:1px solid #d4dbd2;border-radius:18px;display:flex;align-items:center;margin:22px 0 32px;box-shadow:0 6px 24px #133b3010}
+textarea{flex:1;min-width:0;border:none;background:white;resize:none;padding:6px;outline:none}
+form:focus-within{border-color:#247364}
+form button{background:#176351;color:white;font-size:24px;margin:0;width:46px;height:46px;padding:0}
+form button:hover{background:#204c40}
+button:disabled{opacity:.45;cursor:default}
+#chat{overflow-wrap:anywhere}
+article{padding:28px 0;border-bottom:1px solid #dadbd1}
+h3{font:26px Georgia;margin:0 0 18px}
+figure{margin:20px 0;max-width:500px}
+img{width:100%;border-radius:12px}
+figcaption,details{font-size:14px;color:#456358}
+summary{cursor:pointer}
+@media(max-width:700px){
+main{display:block}header{height:64px}aside{width:auto;padding:20px 0}section{border:none;padding:0;min-height:0}#intro{padding:18px 0}label{padding:10px}aside p{margin:6px 0}form{bottom:6px}}
