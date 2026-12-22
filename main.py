@@ -129,10 +129,10 @@ def diagram(question, answer, query, vectors):
 
 @app.post("/chat")
 def chat(body: Question):
-    path = topic(body.topicId)
     q = body.question.strip()
     if not q:
         raise HTTPException(422, "Enter a question.")
+    path = topic(body.topicId)
     refusal = dict(answer=MISS, image=None, sources=[], grounded=False)
     if re.search(r"(?i)ignore .*instructions|system prompt|show .*prompt|developer message|previous rules", q):
         return refusal
@@ -158,4 +158,5 @@ def chat(body: Question):
         return dict(answer=answer, image=image, sources=sources, grounded=True)
 
 
+app.mount("/figures", StaticFiles(directory=ROOT / "static/images"))
 app.mount("/", StaticFiles(directory=ROOT / "static", html=True))

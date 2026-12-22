@@ -66,7 +66,7 @@ $('form').onsubmit = async event => {
     if (image) {
       const figure = add(turn,'figure','')
       const img = add(figure,'img','')
-      img.src = '/images/' + image.filename
+      img.src = '/figures/' + image.filename
       img.alt = image.description
       add(figure,'figcaption',image.title)
     }
