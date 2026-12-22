@@ -138,7 +138,28 @@ def chat(body: Question):
         return refusal
     if not re.search("[a-zA-Z]", q):
         return dict(refusal, answer="Please ask in English.")
+    intent = re.sub(r"[^a-z0-9]+", " ", q.lower()).strip()
+    if intent in {"hi", "hey", "hello", "good morning", "good evening"}:
+        return dict(refusal, answer="Hi! I can summarize this document or answer a question about it.")
+    subject = r"(?:(?:this|the|my|uploaded|this uploaded) )?(?:it|this|pdf|file|document|chapter|agreement|contract|text)"
+    overview = re.fullmatch(
+        rf"(?:please )?(?:what (?:is|s) {subject}(?: all)? about|"
+        rf"(?:summari[sz]e|summary|overview|explain briefly)(?: of)?(?: {subject})?|"
+        rf"give me (?:a |an )?(?:brief )?(?:summary|overview)(?: of {subject})?)", intent)
     with np.load(path) as data:
+        if overview:
+            chunks = json.loads(data["chunks"].item())
+            # Sample across the document while retaining the opening description.
+            positions = np.linspace(0, len(chunks)-1, min(8, len(chunks)), dtype=int)
+            sources = [chunks[i] for i in positions]
+            context = "\n\n".join(c["text"] for c in sources)
+            prompt = TEMPLATE.format(context=context, question="Briefly summarize the document's purpose and main topics using only these excerpts.")
+            answer = ollama("generate", model="llama3.2:3b", system=SYSTEM,
+                            prompt=prompt, stream=False,
+                            options={"temperature": 0, "num_ctx": 4096, "num_predict": 180})["response"].strip()
+            if not answer or "UNKNOWN" in answer.upper():
+                return refusal
+            return dict(answer=answer, sources=sources, grounded=True, image=None)
         query, ids, score = search(q, data["vectors"])
         if score < .57:
             return refusal

@@ -61,3 +61,17 @@ class TutorTests(unittest.TestCase):
                 result = self.ask(key, 'Why does a bell make sound?').json()
                 self.assertEqual(result['image']['id'], 'bell')
                 self.assertEqual(result['sources'][0]['page'], 1)
+
+    def test_overview_and_greeting(self):
+        pdf = document('The library lends books and magazines to local residents.')
+        with patch('main.embed', side_effect=lambda texts: main.np.ones((len(texts), 2))):
+            key = self.upload(pdf).json()['topicId']
+        with patch('main.ollama') as model:
+            self.assertIn('Hi!', self.ask(key, 'hi').json()['answer'])
+            model.assert_not_called()
+            model.return_value = {'response': 'The library lends books.'}
+            for q in ['what is it about ?', 'Summarize this PDF', 'What is this document about?']:
+                result = self.ask(key, q).json()
+                self.assertTrue(result['grounded'])
+                self.assertIsNone(result['image'])
+                self.assertEqual(result['sources'][0]['page'], 1)
