@@ -1,5 +1,9 @@
 # Margin
 
+**[Watch the demo on GitHub](https://github.com/atulvjd/sound-study/blob/main/demo/Chapter-Tutor.mp4)** · [Download MP4](https://raw.githubusercontent.com/atulvjd/sound-study/main/demo/Chapter-Tutor.mp4) · 2 min 26 sec, silent
+
+The recording shows how to upload the Sound chapter, ask questions, check source passages and see how the tutor handles unrelated requests.
+
 A small chapter tutor that runs on a laptop. Upload a PDF, ask a question and open the page references to check what the model read. The six diagrams cover sound.
 
 ![Pressure in a sound wave](static/images/air.svg)
