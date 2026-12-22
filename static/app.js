@@ -20,10 +20,30 @@ async function post(path, body) {
   return data
 }
 
-file.onchange = async () => {
-  const pdf = file.files[0]
-  if (!pdf) return
+const drop = $('#drop')
+file.onchange = () => {
+  upload(file.files[0])
   file.value = ''
+}
+drop.ondragover = event => {
+  event.preventDefault()
+  if (!busy) drop.classList.add('dragging')
+}
+drop.ondragleave = () => drop.classList.remove('dragging')
+drop.ondrop = event => {
+  event.preventDefault()
+  drop.classList.remove('dragging')
+  upload(event.dataTransfer.files[0])
+}
+
+async function upload(pdf) {
+  if (!pdf || busy) return
+  statusLine.classList.remove('error')
+  if (pdf.size > 15 * 1024 ** 2 || !/\.pdf$/i.test(pdf.name)) {
+    statusLine.classList.add('error')
+    statusLine.textContent = 'Choose a PDF up to 15 MB.'
+    return
+  }
   lock(true)
   statusLine.textContent = 'Reading ' + pdf.name + '…'
   const body = new FormData()
@@ -31,16 +51,20 @@ file.onchange = async () => {
   try {
     const data = await post('/upload', body)
     topicId = data.topicId
-    $('#hint').textContent = 'Ask a question about this chapter. You can check the pages below each answer.'
+    document.body.classList.add('ready')
     $('#fileName').textContent = pdf.name
-    statusLine.textContent = data.chunks + ' passages ready'
+    statusLine.textContent = 'Ready for questions'
     $('#chat').replaceChildren()
     $('#intro').hidden = false
     box.value = ''
     $('label b').textContent = 'Change PDF'
   } catch (error) {
+    statusLine.classList.add('error')
     statusLine.textContent = error.message
-  } finally { lock(false) }
+  } finally {
+    lock(false)
+    if (topicId) box.focus()
+  }
 }
 
 function add(parent, tag, text) {
@@ -58,7 +82,7 @@ $('form').onsubmit = async event => {
   $('#intro').hidden = true
   box.value = ''
   const turn = add($('#chat'), 'article', '')
-  add(turn, 'h3', question)
+  add(turn, 'h2', question)
   const reply = add(turn, 'p', 'Checking the chapter…')
   turn.scrollIntoView()
   try {
@@ -73,8 +97,11 @@ $('form').onsubmit = async event => {
     }
     if (sources.length) {
       const details = add(turn,'details','')
-      add(details,'summary','Pages ' + [...new Set(sources.map(s => s.page))].join(', '))
-      sources.forEach(s => add(details,'p','Page ' + s.page + ' — ' + s.text))
+      const pages = [...new Set(sources.map(s => s.page))]
+      add(details, 'summary', 'View passages from ' + (pages.length === 1 ? 'page ' : 'pages ') + pages.join(', '))
+      for (const source of sources) {
+        add(details, 'p', 'Page ' + source.page + '\n' + source.text)
+      }
     }
   } catch (error) {
     reply.textContent = error.message

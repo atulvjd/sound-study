@@ -7,22 +7,34 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
-    <header>
-      <h1>Chapter tutor</h1>
-      <a href="https://drive.google.com/drive/folders/1_HZemF24i2zEvP8t5M7gU0rgx8-QDtio" target="_blank" rel="noopener">Sample chapter</a>
-    </header>
-    <div class="upload">
-      <label>
-        <input type="file" accept="application/pdf">
-        <b>Choose PDF</b>
-      </label>
-      <span id="fileName">No file selected</span>
+  <header>
+    <div>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
+      </svg>
+      <strong>Chapter tutor</strong>
+      <a href="https://drive.google.com/drive/folders/1_HZemF24i2zEvP8t5M7gU0rgx8-QDtio" target="_blank" rel="noopener">Sample chapter ↗</a>
     </div>
-    <p id="status" role="status">Use a PDF with selectable text, up to 15 MB.</p>
+  </header>
+  <main>
+    <div id="welcome">
+      <h1>Study a chapter</h1>
+      <p>Ask questions about a PDF and check the answers against the original pages.</p>
+    </div>
+    <div id="drop">
+      <svg width="60" height="64" viewBox="0 0 60 64" aria-hidden="true" fill="white" stroke="#3c619e" stroke-width="1.6" stroke-linejoin="round">
+        <rect x="7" y="8" width="37" height="47" rx="4" transform="rotate(-10 25 32)" fill="#dbe7fc"/>
+        <path d="M20 6h20l13 13v35q0 4-4 4H20q-4 0-4-4V10q0-4 4-4Z"/>
+        <path d="M40 6v13h13M24 28h21M24 35h21M24 42h13"/>
+      </svg>
+      <div id="fileName">Drop a PDF here</div>
+      <small>Selectable text only · Up to 15 MB</small>
+      <label><input type="file" accept="application/pdf" aria-label="Choose PDF"><b>Choose PDF</b></label>
+    </div>
+    <p id="status" role="status"></p>
     <section aria-label="Conversation">
       <div id="intro">
-        <p id="hint">Choose a chapter above to start asking questions.</p>
+        <h1>Ask about this chapter</h1>
         <div id="examples" hidden>
           <button>How does a bell produce sound?</button>
           <button>What is a rarefaction?</button>
@@ -31,7 +43,7 @@
       <div id="chat" aria-live="polite"></div>
     </section>
     <form>
-      <textarea rows="2" maxlength="600" aria-label="Question" placeholder="Type a question" required disabled></textarea>
+      <textarea rows="2" maxlength="600" aria-label="Question" placeholder="Type a question…" required disabled></textarea>
       <button disabled>Send</button>
     </form>
   </main>

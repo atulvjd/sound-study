@@ -1,74 +1,60 @@
 * { box-sizing: border-box }
-body {
-  margin: 0;
-  background: white;
-  color: #242628;
-  font: 16px/1.55 system-ui, sans-serif;
+body { margin:0; color:#202632; font:16px/1.55 system-ui,sans-serif }
+header { border-bottom:1px solid #e2e5ea }
+header div, form, .ready #drop { display:flex; align-items:center; gap:12px }
+header div { margin:auto; max-width:1050px; padding:18px 5% }
+header svg, a, summary, #examples button { color:#285aa3 }
+header strong { font-weight:600; font-size:17px }
+a { margin-left:auto; font-size:14px; text-decoration:none }
+a:hover, #examples button:hover { text-decoration:underline }
+main { width:min(560px,90%); margin:clamp(42px,12vh,128px) auto 32px }
+h1 { font-size:26px; font-weight:600; letter-spacing:-.5px; margin:0 0 6px }
+#welcome p, small, #status, figcaption { color:#596474; margin:0 }
+#drop {
+  margin-top:28px; padding:44px 16px; text-align:center;
+  border:1.5px dashed #afbdd2; border-radius:12px; background:#f7f9fc;
 }
-main { max-width: 780px; margin: auto; padding: 0 20px }
-header, .upload, form { display: flex; align-items: center; gap: 14px }
-header {
-  justify-content: space-between;
-  padding: 28px 0 16px;
-  border-bottom: 1px solid #ddd;
+#drop.dragging { border-color:#2158aa; background:#eaf2ff }
+#fileName { margin:10px 0 2px; font-weight:600; overflow-wrap:anywhere }
+small { display:block; font-size:14px }
+label { display:inline-block; position:relative; margin-top:22px; flex:none }
+input { position:absolute; inset:0; width:100%; opacity:0; cursor:pointer }
+button, b {
+  display:inline-block; border:0; background:#2659a4; color:white;
+  font:500 15px/1.45 system-ui,sans-serif; padding:10px 21px; border-radius:7px; cursor:pointer
 }
-h1 { font-size: 21px; font-weight: 600; margin: 0 }
-a, #examples button, summary { color: #245ca0; font-size: 14px }
-.upload { margin-top: 24px; font-size: 15px }
-label { position: relative; flex: none }
-input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer }
-b, button {
-  display: inline-block;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  padding: 6px 13px;
-  border-radius: 5px;
-  border: 1px solid #bec2c7;
-  background: #f6f6f6;
-  cursor: pointer;
-}
-label:hover b { background: #eee }
-label:focus-within b { outline: 2px solid #245ca0 }
-#fileName, article, #status { overflow-wrap: anywhere }
-#status, figcaption, details { color: #565e66; font-size: 14px }
-#status { margin: 8px 0 22px }
-section { border-block: 1px solid #ddd }
-#intro { padding: 30px 0; color: #565e66 }
-#intro p { margin: 0 }
-#examples button {
-  background: none;
-  display: block;
-  border: none;
-  padding: 0;
-  margin-top: 10px;
-  font-weight: 400;
-  text-align: left;
-  text-decoration: underline;
-}
-article { padding: 24px 0 }
-article + article { border-top: 1px solid #eee }
-h3 { font-size: 17px; font-weight: 600; margin: 0 }
-article p { margin: 10px 0 }
-figure { margin: 18px 0; max-width: 480px }
-img { width: 100% }
-summary { cursor: pointer }
-form { position: sticky; bottom: 0; background: white; padding: 16px 0; align-items: end }
-textarea {
-  font: inherit;
-  flex: 1;
-  min-width: 0;
-  border: 1px solid #b7bec5;
-  border-radius: 5px;
-  padding: 9px 12px;
-  resize: vertical;
-}
-form button { background: #245ca0; color: white; border: none; padding: 8px 18px }
-form button:hover:enabled { background: #18477e }
-button:disabled { background: #e6e8eb; color: #626974; cursor: default }
-@media (max-width: 480px) {
-  main { padding: 0 14px }
-  header { padding-top: 18px }
-  form { gap: 8px }
-  h1 { font-size: 19px }
+label:hover b, form button:enabled:hover { background:#194680 }
+label:focus-within b { outline:3px solid #99bdf4; outline-offset:2px }
+button:disabled, input:disabled + b { opacity:.55; cursor:default }
+#status { margin:12px 0; font-size:14px }
+#status.error { color:#a52821 }
+body:not(.ready) section, body:not(.ready) form, .ready #welcome, .ready small { display:none }
+.ready main { width:min(710px,90%); margin:24px auto 0 }
+.ready #drop { padding:12px; border:1px solid #dce2ec; text-align:left }
+.ready #drop svg { width:30px; height:34px; flex:none }
+.ready #fileName { margin:0; font-size:15px }
+.ready label { margin:0 0 0 auto }
+.ready b { color:#285aa3; background:transparent; font-size:14px; padding:6px }
+.ready label:hover b { background:#e4ebf7 }
+#intro { margin:40px 0 20px }
+#intro h1 { font-size:21px }
+#examples button { display:block; padding:6px 0; background:none; text-align:left; font-weight:400 }
+article { padding:26px 0; overflow-wrap:anywhere; scroll-margin:12px }
+article + article { border-top:1px solid #e2e5ea }
+h2 { font-size:19px; font-weight:600; margin:0 }
+article p { margin:10px 0; white-space:pre-wrap; line-height:1.7 }
+figure { margin:20px 0; max-width:480px }
+img { width:100%; border-radius:6px }
+figcaption, details { font-size:14px }
+summary { cursor:pointer }
+details p { border-left:3px solid #ccd9ef; padding-left:14px; color:#495567 }
+form { position:sticky; bottom:0; padding:16px 0 24px; background:white; align-items:end }
+textarea { flex:1; min-width:0; font:inherit; resize:vertical; border:1px solid #b8c3d2; border-radius:8px; padding:12px }
+textarea:focus { outline:2px solid #285aa3; outline-offset:1px }
+@media(max-width:480px) {
+  header div, form { gap:8px }
+  header strong { font-size:15px }
+  a { font-size:13px }
+  #drop { padding:32px 10px }
+  form button { padding:10px 14px }
 }
