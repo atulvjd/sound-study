@@ -18,8 +18,8 @@
   </header>
   <main>
     <div id="welcome">
-      <h1>Study a chapter</h1>
-      <p>Ask questions about a PDF and check the answers against the original pages.</p>
+      <h1>Study a PDF</h1>
+      <p>Ask questions and see relevant figures and passages from your document.</p>
     </div>
     <div id="drop">
       <svg width="60" height="64" viewBox="0 0 60 64" aria-hidden="true" fill="white" stroke="#3c619e" stroke-width="1.6" stroke-linejoin="round">
@@ -28,16 +28,15 @@
         <path d="M40 6v13h13M24 28h21M24 35h21M24 42h13"/>
       </svg>
       <div id="fileName">Drop a PDF here</div>
-      <small>Selectable text only · Up to 15 MB</small>
+      <small>Selectable text works best · Up to 15 MB</small>
       <label><input type="file" accept="application/pdf" aria-label="Choose PDF"><b>Choose PDF</b></label>
     </div>
     <p id="status" role="status"></p>
     <section aria-label="Conversation">
       <div id="intro">
-        <h1>Ask about this chapter</h1>
+        <h1>Ask about this document</h1>
         <div id="examples" hidden>
-          <button>How does a bell produce sound?</button>
-          <button>What is a rarefaction?</button>
+          <button>Summarize this PDF</button>
         </div>
       </div>
       <div id="chat" aria-live="polite"></div>

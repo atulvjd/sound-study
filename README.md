@@ -2,11 +2,9 @@
 
 **[Watch the demo on GitHub](https://github.com/atulvjd/sound-study/blob/main/demo/Chapter-Tutor.mp4)** · [Download MP4](https://raw.githubusercontent.com/atulvjd/sound-study/main/demo/Chapter-Tutor.mp4) · 2 min 26 sec, silent
 
-The recording shows how to upload the Sound chapter, ask questions, check source passages and see how the tutor handles unrelated requests.
+Upload a PDF and ask a question. Margin searches that file for supporting passages and a relevant figure. Click a figure to open its PNG or expand the page references to read the evidence.
 
-A small chapter tutor that runs on a laptop. Upload a PDF, ask a question and open the page references to check what the model read. The six diagrams cover sound.
-
-![Pressure in a sound wave](static/images/air.svg)
+The video shows the original Sound demo. The current version extracts figures from each upload, so the images you see depend on your PDF.
 
 ## Run locally
 
@@ -23,7 +21,9 @@ ollama pull llama3.2:3b
 python -m uvicorn main:app --port 8371
 ```
 
-Open [Margin](http://127.0.0.1:8371). Choose Sound.pdf from the [sample folder](https://drive.google.com/drive/folders/1_HZemF24i2zEvP8t5M7gU0rgx8-QDtio). Try “What is a rarefaction?” and then “What is the speed of sound in air?” Only the first needs a diagram.
+Open [Margin](http://127.0.0.1:8371). Upload your own document or choose Sound.pdf from the [sample folder](https://drive.google.com/drive/folders/1_HZemF24i2zEvP8t5M7gU0rgx8-QDtio). Try “What is a rarefaction?” and then “What is the speed of sound in air?” The first should show Figure 11.4 from page 2. The second should give a text answer. You can also ask “Show me figure 11.7” or “Show me the diagram of rarefaction”.
+
+For scanned pages, install Tesseract and its English language data before starting the server (on macOS, `brew install tesseract`). PyMuPDF attempts OCR on pages with images but no text blocks. Digital PDFs with selectable text work without Tesseract. If you uploaded a file before the figure extraction update, upload it again to build its figure index.
 
 ## Conversation and document questions
 
@@ -39,9 +39,13 @@ Each message is independent. Include the subject in follow-up questions. Routing
 4. The query prefix is `Represent this sentence for searching relevant passages: `. A top score below 0.57 stops the request before generation. For questions with content words the retrieved text must contain at least one, or all below 0.62. The telephone question scored 0.614 because the book mentions the telephone without saying who invented it. Requiring both terms caught that case.
 5. Llama 3.2 3B reads up to four excerpts at temperature zero. UNKNOWN becomes a refusal. The expandable passages are retrieval results and can include less relevant matches.
 
-## Choosing a figure
+## How a figure gets selected
 
-Each entry in [images.json](static/images.json) has an original SVG, description and keywords. The description and keywords share one embedding. Start with its cosine similarity to the question. Add 0.20 for a matching keyword in the question, or 0.25 if the answer also uses that keyword. Apply the bonus once per figure. Return only the highest score at or above 0.75. Refusals get no figure. This avoids showing a pressure diagram for a question about speed.
+1. [figures.py](figures.py) finds embedded images and numbered captions. It renders a crop of the original page so that vector drawings, labels and overlaid text stay together. Small icons, recurring image backgrounds and duplicate crops are filtered out.
+2. Each crop gets a page number, caption or nearby text, keywords and a normalized embedding of that text. Each upload stores these records, PNGs and text passages together under a random topic ID. No shared image library or hand-written metadata is required.
+3. For ordinary questions the score starts with cosine similarity between the question and the figure description. Matching question terms add up to 0.17. An answer term match and a retrieved page match add 0.04 each. Terms present in at least 75% of passages are ignored for documents with four or more passages.
+4. A captioned figure needs a score of 0.74 and either a term match or a raw similarity of at least 0.84. An uncaptioned image needs 0.81, a term match and a retrieved page. Only the highest qualifying match appears. Greetings, refusals and summaries have no figure.
+5. An explicit figure request can look up a numbered caption or search the descriptions directly. The response identifies the page. Text-only documents still support questions.
 
 ## Prompts
 
@@ -68,10 +72,10 @@ curl -F file=@Sound.pdf "$base/upload"
 # Copy topicId from the response
 id=REPLACE_ME
 curl "$base/images/$id"
-curl -H 'Content-Type: application/json' -d "{\"topicId\":\"$id\",\"question\":\"What is an echo?\"}" "$base/chat"
+curl -H 'Content-Type: application/json' -d "{\"topicId\":\"$id\",\"question\":\"What is a rarefaction?\"}" "$base/chat"
 ```
 
-Upload returns the ID and passage count. Images returns the catalogue. Chat returns answer, grounded, sources and an optional image. Append its filename to /figures/ to fetch the SVG. Interactive examples live at [/docs](http://127.0.0.1:8371/docs).
+`POST /upload` returns `topicId`, `chunks` and `figures`. `GET /images/{topicId}` lists the upload’s figure metadata. `POST /chat` returns `answer`, `grounded`, `sources` and an optional `image`. Fetch its PNG at `/figures/` followed by `image.filename`, which includes the topic ID. Interactive examples live at [/docs](http://127.0.0.1:8371/docs).
 
 | Code | Meaning |
 | --- | --- |
@@ -88,15 +92,18 @@ python -m unittest discover -s tests
 python evaluate.py /path/to/Sound.pdf
 ```
 
-The first command uses mock model responses. The second uploads the sample through FastAPI and runs the [12 questions](tests/golden.json) against Ollama. Each row records the question, expected answer decision and expected diagram ID.
+The unit tests create PDFs in memory, including a text-only file, a vector illustration and two different images on one page. They check that a second upload cannot inherit images from the first. The evaluation uses the local Ollama models and the [Sound questions](tests/golden.json). A null expected figure means the PDF has no sufficiently relevant illustration for that question.
 
-| Method | Answer or decline | Correct figure or none |
+| Sound.pdf test run | Answer or decline | Expected figure or none |
 | --- | ---: | ---: |
-| Cosine only, 0.55 text and 0.72 image | 11/12 | 9/12 |
-| Term checks, updated thresholds, keyword bonus and model refusal | 12/12 | 12/12 |
+| Initial caption matching | 14/14 | 11/14 |
+| After discounting common words and tightening the match | 14/14 | 14/14 |
 
-The baseline missed the echo and rarefaction diagrams and added an unnecessary one for speed. Both rows use the same extracted passages. These are tuning examples. They measure decisions, not factual accuracy of every sentence. A useful next test would be unfamiliar paraphrases from a second chapter.
+The sample produced 42 passages and 14 figure candidates. The first run matched the word “sound” to unrelated diagrams for three questions. These are tuning examples on one document. The checks do not grade the factual accuracy of generated answers.
 
 ## Limits
 
-Use a trusted local machine. There is no login. Extracted text and vectors persist under data/ until you remove the corresponding .npz files. The browser starts a new session on refresh. Ask each question in English and include the subject each time. Scans need OCR elsewhere. Complex page layouts can still scramble text. Keyword checks can reject synonyms and the model can still add unsupported details. The prompt filter catches common attempts to override instructions but cannot guarantee detection.
+- Matching uses captions and surrounding text. The model does not interpret the pixels. Unlabelled photos, complicated layouts, scans and illustrations spread across pages can yield missing or inaccurate crops. OCR depends on image quality. A PDF with no readable text cannot be indexed.
+- Uploads are limited to 15 MiB, 100 pages and 300 passages. Up to 180 figure candidates or 64 MiB of PNG data are collected per upload. Large files and OCR take longer.
+- Ask questions in English. Keyword checks can reject synonyms, and the language model can add unsupported details. Check important answers against the source pages.
+- Run on a trusted local machine. There is no login. Anyone with server access and a topic ID can retrieve that topic’s figures. Extracted text, PNGs and vectors persist under `data/` until the corresponding `.npz` file is removed. Refreshing the browser starts a new session.

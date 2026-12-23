@@ -5,7 +5,7 @@ let topicId, busy = false
 function lock(value) {
   busy = file.disabled = value
   box.disabled = $('form button').disabled = value || !topicId
-  $('#examples').hidden = value || !/sound/i.test($('#fileName').textContent) || !topicId
+  $('#examples').hidden = value || !topicId
 }
 
 async function post(path, body) {
@@ -53,7 +53,7 @@ async function upload(pdf) {
     topicId = data.topicId
     document.body.classList.add('ready')
     $('#fileName').textContent = pdf.name
-    statusLine.textContent = 'Ready for questions'
+    statusLine.textContent = data.figures ? data.figures + (data.figures === 1 ? ' figure' : ' figures') + ' indexed' : 'Ready for questions · No figures detected'
     $('#chat').replaceChildren()
     $('#intro').hidden = false
     box.value = ''
@@ -83,17 +83,20 @@ $('form').onsubmit = async event => {
   box.value = ''
   const turn = add($('#chat'), 'article', '')
   add(turn, 'h2', question)
-  const reply = add(turn, 'p', 'Checking the chapter…')
+  const reply = add(turn, 'p', 'Checking the document…')
   turn.scrollIntoView()
   try {
     const {answer, image, sources} = await post('/chat', {topicId, question})
     reply.textContent = answer
     if (image) {
       const figure = add(turn,'figure','')
-      const img = add(figure,'img','')
-      img.src = '/figures/' + image.filename
+      const link = add(figure, 'a', '')
+      link.target = '_blank'
+      link.rel = 'noopener'
+      const img = add(link,'img','')
+      link.href = img.src = '/figures/' + image.filename
       img.alt = image.description
-      add(figure,'figcaption',image.title)
+      add(figure,'figcaption',image.captioned ? image.title + ' · Page ' + image.page : image.title)
     }
     if (sources.length) {
       const details = add(turn,'details','')
