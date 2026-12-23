@@ -6,9 +6,11 @@ Upload a PDF and ask a question. Margin searches that file for supporting passag
 
 The demo uses [Landforms.pdf](demo/Landforms.pdf). Upload it to see Margin extract three figures. Try “How does a glacier move?” or “Show me figure 2.”
 
+For a six-figure example, upload [Sound-Figures.pdf](demo/sound/Sound-Figures.pdf). The [JSON catalogue](demo/sound/images.json) and its six PNGs are included for inspection. Ask “Show me figure 1” through “Show me figure 6” to check the images individually. The app builds a fresh catalogue from the PDF and embeds the captions, including their keyword lists. Uploaded files never share a catalogue.
+
 ## Run locally
 
-Use Python 3.11, Git and [Ollama](https://ollama.com/). Start the Ollama app or run `ollama serve` in a separate terminal. The first model downloads take a few GB.
+Use Python 3.11 or 3.12, Git and [Ollama](https://ollama.com/). Start the Ollama app or run `ollama serve` in a separate terminal. The first model downloads take a few GB.
 
 ```sh
 git clone https://github.com/atulvjd/sound-study.git
@@ -23,11 +25,11 @@ python -m uvicorn main:app --port 8371
 
 Open [Margin](http://127.0.0.1:8371). Upload your own document or choose Sound.pdf from the [sample folder](https://drive.google.com/drive/folders/1_HZemF24i2zEvP8t5M7gU0rgx8-QDtio). Try “What is a rarefaction?” and then “What is the speed of sound in air?” The first should show Figure 11.4 from page 2. The second should give a text answer. You can also ask “Show me figure 11.7” or “Show me the diagram of rarefaction”.
 
-For scanned pages, install Tesseract and its English language data before starting the server (on macOS, `brew install tesseract`). PyMuPDF attempts OCR on pages with images but no text blocks. Digital PDFs with selectable text work without Tesseract. If you uploaded a file before the figure extraction update, upload it again to build its figure index.
+By default a scan without readable text returns HTTP 422. To enable optional OCR, start the server with `ENABLE_OCR=1 python -m uvicorn main:app --port 8371` after installing Tesseract and its English language data before starting the server (on macOS, `brew install tesseract`). PyMuPDF attempts OCR on pages with images but no text blocks. Digital PDFs with selectable text work without Tesseract. If you uploaded a file before the figure extraction update, upload it again to build its figure index.
 
 ## Conversation and document questions
 
-After upload, Llama classifies each message as social, summary or document. It answers small talk without reading PDF passages. For a whole-document overview it reads up to eight evenly spaced passages. The rest of the questions use the search below. Invalid routing output defaults to document search. The exact prompts are in [main.py](main.py) under ROUTER, SOCIAL and SUMMARY.
+Direct factual questions go to retrieval first. Common overview requests use the summary path. Llama classifies other messages as social, summary or document. The classifier can run before relevance checking for ambiguous questions. It answers small talk without reading PDF passages. For a whole-document overview it reads up to eight evenly spaced passages. The rest of the questions use the search below. Invalid routing output defaults to document search. The exact prompts are in [main.py](main.py) under ROUTER, SOCIAL and SUMMARY.
 
 Each message is independent. Include the subject in follow-up questions. Routing can misread ambiguous messages, and sampled summaries can miss details.
 
@@ -101,9 +103,17 @@ The unit tests create PDFs in memory, including a text-only file, a vector illus
 
 The sample produced 42 passages and 14 figure candidates. The first run matched the word “sound” to unrelated diagrams for three questions. These are tuning examples on one document. The checks do not grade the factual accuracy of generated answers.
 
+### Passage size experiment
+
+On the same 14 Sound questions, windows of 110 words with 40 words of overlap produced 77 passages. Using 180 words with the same overlap produced 42. Both kept all ten in-scope questions above the 0.57 cutoff. The longer windows used 35 fewer vectors and kept the unrelated telephone question below the stricter 0.62 term-check boundary (0.614 versus 0.626). At 180 words, photosynthesis scored 0.524 and rarefaction scored 0.603. These measurements explain the choice of 0.57 between them.
+
+## Next steps
+
+Test retrieval on new subjects and add a check for unsupported claims, especially when a source contains alternative values or exceptions. Compare follow-up question rewriting with the current single-turn approach.
+
 ## Limits
 
 - Matching uses captions and surrounding text. The model does not interpret the pixels. Unlabelled photos, complicated layouts, scans and illustrations spread across pages can yield missing or inaccurate crops. OCR depends on image quality. A PDF with no readable text cannot be indexed.
 - Uploads are limited to 15 MiB, 100 pages and 300 passages. Up to 180 figure candidates or 64 MiB of PNG data are collected per upload. Large files and OCR take longer.
-- Ask questions in English. Keyword checks can reject synonyms, and the language model can add unsupported details. Check important answers against the source pages.
+- Ask questions in English. Hindi and Kannada script trigger an English-only message. Keyword checks can reject synonyms, and the language model can add unsupported details. Check important answers against the source pages.
 - Run on a trusted local machine. There is no login. Anyone with server access and a topic ID can retrieve that topic’s figures. Extracted text, PNGs and vectors persist under `data/` until the corresponding `.npz` file is removed. Refreshing the browser starts a new session.

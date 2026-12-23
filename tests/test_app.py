@@ -143,10 +143,22 @@ class TutorTests(unittest.TestCase):
             self.assertEqual(answer['sources'][0]['page'], 1)
 
     @unittest.skipUnless(main.shutil.which('tesseract'), 'Optional English OCR')
+    @patch.dict("os.environ", {"ENABLE_OCR": "1"})
     def test_scan(self):
         with main.pymupdf.open() as raw, main.pymupdf.open() as scan:
             page = raw.new_page()
             page.insert_text((70,100),'There are several types of tropical flowers in this garden.',fontsize=17)
             scan.new_page().insert_image(page.rect, stream=page.get_pixmap().tobytes())
+            with patch.dict("os.environ", {"ENABLE_OCR":"0"}):
+                self.assertEqual(self.upload(scan.tobytes()).status_code, 422)
             chunks, _ = main.extract(scan.tobytes())
         self.assertIn('flowers', chunks[0]['text'].lower())
+
+    def test_refusal_before_generation(self):
+        with patch('main.embed', side_effect=lambda texts: main.np.ones((len(texts), 2))):
+            key = self.upload(document('Vibrating objects can produce waves in the surrounding air.')).json()['topicId']
+        with patch('main.embed', return_value=main.np.zeros((1, 2))), patch('main.ollama') as model:
+            result = self.ask(key, 'Who won the cricket world cup?').json()
+            self.assertFalse(result['grounded'])
+            self.assertIsNone(result['image'])
+            model.assert_not_called()

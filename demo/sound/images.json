@@ -1,0 +1,80 @@
+[
+  {
+    "id": "bell",
+    "filename": "bell.png",
+    "title": "A vibrating bell",
+    "keywords": [
+      "bell",
+      "gong"
+    ],
+    "description": "A strike makes the metal rim oscillate and pushes the surrounding air.",
+    "page": 1
+  },
+  {
+    "id": "voice",
+    "filename": "voice.png",
+    "title": "Inside the voice box",
+    "keywords": [
+      "vocal",
+      "cords",
+      "larynx",
+      "voice",
+      "humans produce",
+      "speak"
+    ],
+    "description": "Air from the lungs passes between the vibrating vocal folds.",
+    "page": 2
+  },
+  {
+    "id": "air",
+    "filename": "air.png",
+    "title": "Pressure in a sound wave",
+    "keywords": [
+      "compression",
+      "rarefaction",
+      "longitudinal",
+      "propagation",
+      "propagate",
+      "travel through air"
+    ],
+    "description": "Dense and sparse regions move through air as particles oscillate.",
+    "page": 3
+  },
+  {
+    "id": "pitch",
+    "filename": "pitch.png",
+    "title": "Frequency and pitch",
+    "keywords": [
+      "pitch",
+      "frequency",
+      "hertz"
+    ],
+    "description": "More cycles in the same time produce a higher pitch.",
+    "page": 4
+  },
+  {
+    "id": "volume",
+    "filename": "volume.png",
+    "title": "Amplitude and loudness",
+    "keywords": [
+      "amplitude",
+      "loudness",
+      "louder"
+    ],
+    "description": "Larger oscillations at the same frequency produce a louder sound.",
+    "page": 5
+  },
+  {
+    "id": "echo",
+    "filename": "echo.png",
+    "title": "Reflection of sound",
+    "keywords": [
+      "echo",
+      "reflection",
+      "reflect",
+      "sonar"
+    ],
+    "description": "Sound travels to a hard surface and returns to the listener.",
+    "page": 6
+  }
+]

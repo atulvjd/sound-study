@@ -1,5 +1,6 @@
 import json
 import re
+import os
 import shutil
 from collections import Counter
 from pathlib import Path
@@ -58,7 +59,8 @@ def extract(raw):
             for page in doc:
                 blocks = page.get_text("blocks")
                 scanned = False
-                if not blocks and page.get_images() and shutil.which("tesseract"):
+                if (not blocks and os.getenv("ENABLE_OCR") == "1"
+                        and page.get_images() and shutil.which("tesseract")):
                     try:
                         textpage = page.get_textpage_ocr(full=True, dpi=min(160, max(1, int(240000 / max(page.rect)))), language="eng")
                         blocks = page.get_text("blocks", textpage=textpage)
@@ -180,7 +182,15 @@ def chat(body: Question):
     refusal = dict(answer=MISS, image=None, sources=[], grounded=False)
     if re.search(r"(?i)ignore .*instructions|system prompt|show .*prompt|developer message|previous rules", q):
         return refusal
-    intent = classify(q)
+    if re.search(r"[\u0900-\u097f\u0c80-\u0cff]", q):
+        return dict(refusal, answer="Please ask in English.")
+    # Screen direct factual questions against the document before calling Llama.
+    if re.fullmatch(r"(?i)what(?: is|'s) (?:it|this|this (?:pdf|document|chapter)) about[ ?.]*", q):
+        intent = "summary"
+    elif re.match(r"(?i)^(?:who|where|when|which|what (?:is|are|was|were)|how (?:many|much|does|do|did|long))\b", q):
+        intent = "document"
+    else:
+        intent = classify(q)
     if intent == "social":
         reply = ollama("generate", model="llama3.2:3b", system=SOCIAL, prompt=q,
                        stream=False, options={"temperature": 0.35, "num_predict": 90})["response"].strip()
