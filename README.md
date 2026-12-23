@@ -1,10 +1,10 @@
 # Margin
 
-**[Watch the demo on GitHub](https://github.com/atulvjd/sound-study/blob/main/demo/Chapter-Tutor.mp4)** · [Download MP4](https://raw.githubusercontent.com/atulvjd/sound-study/main/demo/Chapter-Tutor.mp4) · 2 min 26 sec, silent
+**[Watch the demo on GitHub](https://github.com/atulvjd/sound-study/blob/main/demo/Chapter-Tutor.mp4)** · [Download MP4](https://raw.githubusercontent.com/atulvjd/sound-study/main/demo/Chapter-Tutor.mp4) · 2 min 00 sec, silent
 
 Upload a PDF and ask a question. Margin searches that file for supporting passages and a relevant figure. Click a figure to open its PNG or expand the page references to read the evidence.
 
-The video shows the original Sound demo. The current version extracts figures from each upload, so the images you see depend on your PDF.
+The demo uses [Landforms.pdf](demo/Landforms.pdf). Upload it to see Margin extract three figures. Try “How does a glacier move?” or “Show me figure 2.”
 
 ## Run locally
 
